@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # pyMBD
+# NOTE: poetry-core 2.5 renders pymbd's `mpi4py = "^3 || ^4"` as invalid metadata.
 pixi run python -m ensurepip
-pixi run python -m pip install 'pymbd>=0.15.0'
+build_constraint=$(mktemp)
+echo 'poetry-core<2.5' > "$build_constraint"
+pixi run python -m pip install --build-constraint "$build_constraint" 'pymbd>=0.15.0'
+rm "$build_constraint"
 
 # cuEST stubgen
 pixi run python -m nanobind.stubgen \
