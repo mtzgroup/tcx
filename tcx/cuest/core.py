@@ -11,6 +11,7 @@ import cupy as cp
 import numpy as np
 
 from contextlib import ExitStack
+from functools import wraps
 from collections.abc import Callable, Iterable, Iterator
 from typing import Any, Self
 
@@ -45,6 +46,7 @@ class CuestSession:
 
     cuest: CuestOptions
     stack: ExitStack
+    device: cp.cuda.Device
     handle: ce.cuestHandle
     basis: ce.cuestAOBasisHandle
     aomap: AOMap
@@ -56,10 +58,26 @@ class CuestSession:
         cls, stack: ExitStack, system: System, bi: BasisInfo, cuest: CuestOptions
     ) -> Self:
         natoms = len(system.atm_names)
+        device = cp.cuda.Device()
         handle = make_handle(stack)
         basis = make_basis(handle, stack, natoms, bi, False)
+        aomap = AOMap.from_basis(bi)
         buffer = api.variable_buffer(cuest.variable_buffer_bytes)
-        return cls(cuest, stack, handle, basis, AOMap.from_basis(bi), natoms, buffer)
+        return cls(cuest, stack, device, handle, basis, aomap, natoms, buffer)
+
+    def on_device[F: Callable](self, fn: F) -> F:
+        """Run fn on the session device.
+
+        cuEST routines only support single-GPU by design. Session-wide allocations
+        and per-call allocations need to stay on the same device.
+        """
+
+        @wraps(fn)
+        def wrapped(*args, **kw):
+            with self.device:
+                return fn(*args, **kw)
+
+        return wrapped  # type: ignore
 
     def compute(
         self,

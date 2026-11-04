@@ -47,10 +47,10 @@ def functional(name: str, cuest: CuestOptions | None = None) -> XCFunctional:
             w = CuestXCIntegralWrapper(sess, plan)
             yield evolve(
                 intw,
-                xc_fock=w.xc_fock,
-                uxc_fock=w.uxc_fock,
-                xc_grad=w.xc_grad,
-                uxc_grad=w.uxc_grad,
+                xc_fock=sess.on_device(w.xc_fock),
+                uxc_fock=sess.on_device(w.uxc_fock),
+                xc_grad=sess.on_device(w.xc_grad),
+                uxc_grad=sess.on_device(w.uxc_grad),
                 k_params=w.k_params(),
             )
 
@@ -111,10 +111,10 @@ def vv10(
             w = CuestXCIntegralWrapper(sess, plan, _NONLOCAL, _params(sess, plan))
             yield evolve(
                 intw_xc,
-                xc_fock=_add_fock(intw_xc.xc_fock, w.xc_fock),
-                uxc_fock=_add_fock(intw_xc.uxc_fock, w.uxc_fock),
-                xc_grad=_add_grad(intw_xc.xc_grad, w.xc_grad),
-                uxc_grad=_add_grad(intw_xc.uxc_grad, w.uxc_grad),
+                xc_fock=_add_fock(intw_xc.xc_fock, sess.on_device(w.xc_fock)),
+                uxc_fock=_add_fock(intw_xc.uxc_fock, sess.on_device(w.uxc_fock)),
+                xc_grad=_add_grad(intw_xc.xc_grad, sess.on_device(w.xc_grad)),
+                uxc_grad=_add_grad(intw_xc.uxc_grad, sess.on_device(w.uxc_grad)),
             )
 
     return _use_xc

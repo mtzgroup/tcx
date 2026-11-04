@@ -46,17 +46,7 @@ class CuestECPWrapper:
         h = self._build_hcore(scale_full_range, scale_long_range, omega)
         if not scale_full_range:
             return h
-        s = self.session
-        v = s.operator()
-        s.compute(
-            PT.CUEST_ECPCOMPUTE_PARAMETERS,
-            ce.cuestECPComputeWorkspaceQuery,
-            ce.cuestECPCompute,
-            self.plan,
-            variableBufferSize=s.buffer.ctypes.data,
-            outECPMatrix=v,
-        )
-        h += scale_full_range * s.from_cuest(v)
+        h += self.session.on_device(self.ecp_core)(scale_full_range)
         return h
 
     def hcore_grad(
@@ -73,6 +63,22 @@ class CuestECPWrapper:
         )
         if not scale_full_range:
             return
+        grad += self.session.on_device(self.ecp_grad)(density, scale_full_range)
+
+    def ecp_core(self, scale: float = 1.0) -> NDArrayf64:
+        s = self.session
+        v = s.operator()
+        s.compute(
+            PT.CUEST_ECPCOMPUTE_PARAMETERS,
+            ce.cuestECPComputeWorkspaceQuery,
+            ce.cuestECPCompute,
+            self.plan,
+            variableBufferSize=s.buffer.ctypes.data,
+            outECPMatrix=v,
+        )
+        return scale * s.from_cuest(v)
+
+    def ecp_grad(self, density: NDArrayf64, scale: float = 1.0) -> NDArrayf64:
         s = self.session
         g = s.gradient()
         s.compute(
@@ -84,7 +90,7 @@ class CuestECPWrapper:
             densityMatrix=s.to_cuest(density),
             outGradient=g,
         )
-        grad += scale_full_range * cp.asnumpy(g)
+        return scale * cp.asnumpy(g)
 
 
 def make_ecp_plan(
