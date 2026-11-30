@@ -6,7 +6,7 @@ set -euo pipefail
 pixi run python -m ensurepip
 build_constraint=$(mktemp)
 echo 'poetry-core<2.5' > "$build_constraint"
-pixi run python -m pip install --build-constraint "$build_constraint" 'pymbd>=0.15.0'
+pixi run python -m pip install --build-constraint "$build_constraint" 'pymbd>=0.15.0,<0.16'
 rm "$build_constraint"
 
 # cuEST stubgen
