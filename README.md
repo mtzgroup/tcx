@@ -4,7 +4,8 @@
 ### Get started
 
 0. Install [libterachem.py](https://github.com/mtzgroup/libterachem-py)
-1. `pip install tcx`
+1. `uv add --index mtzgroup=https://mtzgroup.github.io/whl libterachem-py-x` or\
+   `pip install --extra-index-url https://mtzgroup.github.io/whl libterachem-py-x`
 2. Install the packages you need according to their documentation.
 
 See [usage examples](example/README.md).

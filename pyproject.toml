@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "tcx"
+name = "libterachem-py-x"
 version = "2026.9.0"
 description = "External library interface for libterachem.py"
 readme = "README.md"
@@ -19,7 +19,7 @@ mbd = ["pymbd>=0.15.0"]
 cuest-cu12 = ["nvidia-cuest-cu12>=0.2.2"]
 # NOTE: mbd excluded as its local build targets manylinux_[local_glibc],
 #       conflicting with the platform glibc check. See also setup.sh.
-all = ["tcx[ase,geometric,openmm,d3,cuest-cu12]"]
+all = ["libterachem-py-x[ase,geometric,openmm,d3,cuest-cu12]"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["tcx"]
@@ -37,7 +37,7 @@ python = "3.14.*"
 python_abi = { version = "3.14.*", build = "*_cp314" }
 
 [tool.pixi.pypi-dependencies]
-tcx = { path = ".", editable = true, extras = ["all"] }
+libterachem-py-x = { path = ".", editable = true, extras = ["all"] }
 
 [tool.pixi.pypi-options]
 index-url = "https://pypi.org/simple"
